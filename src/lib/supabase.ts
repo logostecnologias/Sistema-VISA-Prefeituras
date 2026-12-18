@@ -1,8 +1,8 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-export const SUPABASE_ANON = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!;
+import { SUPABASE_URL, SUPABASE_ANON } from './configuracao-supabase';
+export { SUPABASE_URL, SUPABASE_ANON };
 
 /** Cliente Supabase do lado do servidor, com a sessão do usuário (RLS aplicada). */
 export async function supabaseServidor() {

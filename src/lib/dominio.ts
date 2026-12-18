@@ -14,6 +14,8 @@ export type Endereco = {
 };
 
 const semPorta = (h: string) => h.toLowerCase().trim().replace(/:\d+$/, '');
+// Na Vercel, cada município tem um alias de produção no mesmo nível do projeto.
+const separador = (base: string) => base.endsWith('.vercel.app') ? '-' : '.';
 
 export function dominioBase() {
   const base = process.env.DOMINIO_BASE;
@@ -25,7 +27,7 @@ export function lerEndereco(host: string | null | undefined): Endereco {
   if (!base || !host) return { configurado: false, slug: null };
   const h = semPorta(host);
   if (h === base || h === `www.${base}`) return { configurado: true, slug: null };
-  if (h.endsWith(`.${base}`)) {
+  if (h.endsWith(separador(base) + base)) {
     const sub = h.slice(0, -(base.length + 1));
     if (sub && !sub.includes('.')) return { configurado: true, slug: sub };
   }
@@ -38,5 +40,5 @@ export function enderecoDaPrefeitura(slug: string, hostAtual?: string | null) {
   if (!base) return null;
   const porta = hostAtual?.match(/:(\d+)$/)?.[0] ?? '';
   const protocolo = base === 'localhost' || base.endsWith('.localhost') ? 'http' : 'https';
-  return `${protocolo}://${slug}.${base}${porta}`;
+  return `${protocolo}://${slug}${separador(base)}${base}${porta}`;
 }
