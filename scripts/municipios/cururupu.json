@@ -1,0 +1,14 @@
+{
+  "slug": "cururupu",
+  "brasao": "marcas/cururupu.png",
+  "fontes": [
+    "Brasão: https://www.cururupu.ma.leg.br/logo.png (Câmara Municipal), ampliado e sem fundo com scripts/brasao_tratar.py",
+    "Fotos: Wikimedia Commons, autor Ramsessantos, licença CC BY 4.0 (exige crédito)"
+  ],
+  "fotos": [
+    { "arquivo": "fotos/cururupu/porto.jpg", "legenda": "Porto de Cururupu", "credito": "Foto: Ramsessantos (CC BY 4.0)" },
+    { "arquivo": "fotos/cururupu/igreja-sao-benedito.jpg", "legenda": "Igreja de São Benedito", "credito": "Foto: Ramsessantos (CC BY 4.0)" },
+    { "arquivo": "fotos/cururupu/igreja-matriz.jpg", "legenda": "Igreja Matriz de Cururupu", "credito": "Foto: Ramsessantos (CC BY 4.0)" },
+    { "arquivo": "fotos/cururupu/santa-casa.jpg", "legenda": "Santa Casa de Misericórdia", "credito": "Foto: Ramsessantos (CC BY 4.0)" }
+  ]
+}

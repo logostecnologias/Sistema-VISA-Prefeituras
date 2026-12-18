@@ -1,0 +1,67 @@
+export type Papel = 'admin' | 'coordenacao' | 'fiscal' | 'atendimento';
+export type Risco = 'nao_sujeito' | 'baixo' | 'medio' | 'alto';
+export type Situacao = 'em_dia' | 'vencendo' | 'vencido' | 'sem_alvara' | 'provisorio' | 'encerrado' | 'estadual' | 'nao_sujeito';
+export type Porte = 'minimo' | 'pequeno' | 'medio' | 'grande' | 'excepcional';
+
+export type Municipio = {
+  id: string;
+  slug: string;
+  nome: string;
+  uf: string;
+  codigo_receita: string;
+  orgao_nome: string;
+  secretaria_nome: string | null;
+  brasao_url: string | null;
+  fotos_entrada?: { url: string; legenda?: string | null; credito?: string | null }[] | null;
+  responsavel_nome: string | null;
+  responsavel_cargo: string | null;
+  validade_alvara_meses: number;
+  dias_aviso_vencimento: number;
+  vencimento_dias?: number;
+};
+
+export type Estabelecimento = {
+  id: string;
+  municipio_id: string;
+  cnpj: string | null;
+  razao_social: string | null;
+  nome_fantasia: string | null;
+  situacao_receita: string | null;
+  data_abertura: string | null;
+  porte: string | null;
+  cnae_principal: string | null;
+  cnaes_secundarios: string[];
+  logradouro: string | null;
+  numero: string | null;
+  complemento: string | null;
+  bairro: string | null;
+  cep: string | null;
+  telefone: string | null;
+  email: string | null;
+  area_m2: number | null;
+  capital_social: number | null;
+  empregados: number | null;
+  porte_visa: Porte | null;
+  risco: Risco;
+  risco_manual: boolean;
+  competencia: 'municipio' | 'estado';
+  competencia_manual: boolean;
+  inscricao_municipal: string | null;
+  origem: string;
+  // da view v_estabelecimentos
+  situacao: Situacao;
+  porte_sanitario: Porte | null;
+  licenca_id: string | null;
+  alvara_numero: number | null;
+  alvara_ano: number | null;
+  valida_ate: string | null;
+  codigo_verificacao: string | null;
+  provisoria_solicitacao_id: string | null;
+  provisoria_ate: string | null;
+  provisoria_codigo: string | null;
+  denuncias_abertas: number;
+  ultima_inspecao_em: string | null;
+  ultima_inspecao_resultado: string | null;
+  dias_irregular: number;
+  prioridade: number;
+};

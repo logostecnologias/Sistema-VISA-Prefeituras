@@ -1,0 +1,28 @@
+# Importa a base aberta do CNPJ da Receita Federal para todos os municípios ativos.
+# Roda todo mês (a Receita publica a base nova por volta do dia 15) e pode ser disparada à mão.
+# Segredos necessários no repositório: SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY.
+name: Importar base da Receita
+
+on:
+  schedule:
+    - cron: '0 6 20 * *'
+  workflow_dispatch:
+    inputs:
+      mes:
+        description: 'Mês da base (AAAA-MM). Vazio = mais recente'
+        required: false
+
+jobs:
+  importar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Importar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/importar-receita.mjs ${{ inputs.mes && format('--mes {0}', inputs.mes) || '' }}

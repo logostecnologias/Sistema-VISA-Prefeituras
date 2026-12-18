@@ -1,0 +1,40 @@
+{
+  "name": "visa-plataforma",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "tsx --test tests/regras.test.ts && node tests/banco.mjs",
+    "demo": "node scripts/demo.mjs",
+    "avisos": "node --env-file-if-exists=.env.local scripts/avisos.mjs",
+    "importar:receita": "node scripts/importar-receita.mjs",
+    "db:local": "npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.6.1",
+    "@supabase/supabase-js": "^2.49.0",
+    "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
+    "next": "16.5.1",
+    "nodemailer": "^10.6.7",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "prettier": "^3.10.3",
+    "supabase": "^3.5.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}

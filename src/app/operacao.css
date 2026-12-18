@@ -1,0 +1,191 @@
+.lateral {
+  overflow-y: auto;
+}
+.visa-relatorio .painel-acao {
+  position: static;
+  width: 100%;
+  max-width: 650px;
+  box-shadow: none;
+}
+.visa-demo {
+  margin: 0 auto;
+  max-width: 1190px;
+}
+.visa-etiqueta {
+  font-size: 0.82rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--petroleo);
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.visa-relatorio,
+.visa-caixa {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.visa-relatorio > .cabeca,
+.visa-relatorio > .numeros,
+.visa-relatorio > .aviso {
+  margin: 0;
+}
+.visa-caixa {
+  padding: 20px;
+}
+.visa-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  gap: 16px;
+}
+.visa-campos .campo {
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.visa-caixa input,
+.visa-caixa select {
+  min-width: 0;
+  max-width: 100%;
+}
+.visa-item,
+.visa-total,
+.acoes-visa {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.acoes-visa {
+  justify-content: flex-start;
+}
+.visa-total {
+  background: var(--petroleo);
+  color: white;
+  padding: 20px;
+  border-radius: 8px;
+}
+.visa-total h2,
+.visa-total b {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  color: white;
+  letter-spacing: -0.02em;
+}
+.visa-total span {
+  color: #d8ede9;
+}
+.visa-total input {
+  color: var(--tinta);
+}
+.visa-item {
+  border-top: 1px solid var(--linha);
+  padding-top: 14px;
+  flex-wrap: nowrap;
+}
+.visa-item button {
+  flex-shrink: 0;
+}
+.visa-item small,
+.visa-tabela small {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--tinta-2);
+}
+.visa-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  text-align: left;
+}
+.visa-scroll {
+  overflow: auto;
+}
+.visa-tabela td,
+.visa-tabela th {
+  padding: 11px 9px;
+  border-bottom: 1px solid var(--linha);
+}
+.visa-tabela th {
+  color: var(--petroleo);
+  background: #edf5f3;
+  font-size: 0.84rem;
+}
+.visa-tabela td:nth-last-child(-n + 2) {
+  white-space: nowrap;
+}
+.visa-tabela input {
+  width: 95px;
+  border: 1px solid var(--linha-forte);
+  padding: 8px;
+  border-radius: 5px;
+}
+.visa-link {
+  border: 0;
+  background: none;
+  color: var(--petroleo);
+  font-weight: 700;
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.visa-caixa .aviso {
+  margin: 0;
+}
+@media (max-width: 860px) {
+  .abas {
+    display: flex;
+    overflow-x: auto;
+  }
+  .abas a {
+    flex: 1 0 auto;
+    padding: 9px;
+  }
+  .visa-caixa {
+    padding: 14px;
+  }
+  .visa-item {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  body:has(.visa-relatorio) .lateral,
+  body:has(.visa-relatorio) .abas,
+  body:has(.visa-relatorio) .faixa-inst,
+  body:has(.visa-relatorio) .rodape-inst,
+  .sem-imprimir {
+    display: none !important;
+  }
+  body:has(.visa-relatorio) .app {
+    display: block;
+  }
+  body:has(.visa-relatorio) .principal {
+    padding: 12mm;
+  }
+  .visa-total,
+  .visa-total span,
+  .visa-total b,
+  .visa-total h2 {
+    background: white;
+    color: black;
+    padding: 0;
+  }
+  .visa-relatorio,
+  .visa-caixa,
+  .visa-scroll {
+    display: block;
+    overflow: visible;
+  }
+  .visa-tabela tr {
+    break-inside: avoid;
+  }
+  .visa-tabela {
+    font-size: 9pt;
+  }
+  .visa-tabela td,
+  .visa-tabela th {
+    padding: 5px;
+  }
+}
