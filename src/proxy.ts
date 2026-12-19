@@ -6,6 +6,7 @@ import { SUPABASE_URL, SUPABASE_ANON, faltasSupabase } from './lib/configuracao-
 export async function proxy(req: NextRequest) {
   if (req.nextUrl.pathname === '/demonstracao' && process.env.VISA_DEMO_LOCAL === '1') return NextResponse.next();
   const p = req.nextUrl.pathname;
+  if (p === '/apresentacao.html') return NextResponse.next();
   const faltas = faltasSupabase(p === '/portal' || p.startsWith('/portal/'));
   if (faltas.length) {
     console.error('Configuração ausente ou inválida no servidor', faltas);

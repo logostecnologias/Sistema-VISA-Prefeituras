@@ -19,6 +19,8 @@ export async function taxaProcesso(_: Estado, f: FormData): Promise<Estado> {
     return {ok:'Taxas lançadas. Acompanhe o retorno em Cobrança.'};
   }
   const valor = texto('valor').replace(',','.');
+  const cnaes = [...new Set(texto('cnaes').split(/[,;\s]+/).filter(Boolean))];
+  if(cnaes.some(c=>!/^\d{7}$/.test(c))) return {erro:'Informe os CNAEs com sete dígitos separados por vírgulas.'};
   const modalidade = texto('modalidade');
   if (!['abertura','fiscalizacao','emissao'].includes(modalidade) ||
     !/^\d{1,9}(\.\d{1,2})?$/.test(valor) || Number(valor)<=0 ||
@@ -27,7 +29,7 @@ export async function taxaProcesso(_: Estado, f: FormData): Promise<Estado> {
   const {error} = await sb.from('taxas').insert({
     municipio_id:m.id, codigo:texto('codigo'), descricao:texto('descricao'), base_legal:texto('base_legal'),
     codigo_receita:texto('codigo_receita'), valor:Number(valor), modalidade_pedido:modalidade,
-    tipo:'evento', aplica_a:'estabelecimento', cobranca:'por_evento', calculo:'fixo'
+    cnaes, tipo:'evento', aplica_a:'estabelecimento', cobranca:'por_evento', calculo:'fixo'
   });
   if (error) return {erro:error.code==='23505'?'Código já utilizado neste município.':error.message};
   revalidatePath('/taxas');

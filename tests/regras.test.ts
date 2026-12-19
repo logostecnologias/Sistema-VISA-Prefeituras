@@ -1,3 +1,4 @@
+import { sugerirTaxasMunicipais } from '../src/lib/sugerir-taxas';
 import { fluxoPedido } from '../src/lib/fluxo';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -5,6 +6,12 @@ import { calcular, sugerir, tabela, projetar, perfis } from '../src/lib/simulaca
 import { lerPlanilha } from '../src/lib/planilhas';
 import { somarData, placa, placaValida } from '../src/lib/veiculos';
 import { Workbook } from 'exceljs';
+test('Taxas só sugerem vínculo exato, único e sem duplicar fiscalização',()=>{
+ const taxas=['abertura','fiscalizacao','emissao'].map((modalidade_pedido,i)=>({id:String(i),modalidade_pedido,cnaes:['4721102','1091102']}));
+ assert.deepEqual(sugerirTaxasMunicipais(taxas,['4721102','1091102'],true).ids,['0','1','2']);
+ assert.deepEqual(sugerirTaxasMunicipais([...taxas,{...taxas[2],id:'3'}],['4721102'],false).ids,['1']);
+ assert.deepEqual(sugerirTaxasMunicipais(taxas,['9999999'],true).ids,[]);
+});
 test('Catálogo e cenários não duplicam taxas', () => {
   assert.equal(new Set(tabela.map((t) => t.codigo)).size, 275);
   assert.equal(new Set(tabela.map((t) => t.grupo)).size, 7);

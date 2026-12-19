@@ -53,7 +53,7 @@ export default async function Pedido({
   const tipoDocs = new Map((docs ?? []).map((d: { codigo: string; descricao: string }) => [d.codigo, d.descricao]));
 
   const [itens, cobrancas, visita] = await Promise.all([
-    sb.from('taxas').select('id,codigo,descricao,base_legal,valor,modalidade_pedido')
+    sb.from('taxas').select('id,codigo,descricao,base_legal,valor,cnaes,modalidade_pedido')
       .eq('municipio_id',ctx.municipio.id).eq('ativa',true).not('modalidade_pedido','is',null).order('codigo'),
     sb.from('lancamentos').select('id,taxa_id,descricao,valor,situacao,modalidade_pedido,identificador')
       .eq('municipio_id',ctx.municipio.id).eq('solicitacao_id',id).neq('situacao','cancelado'),
@@ -106,7 +106,7 @@ export default async function Pedido({
         {lancadas.map(l=><p key={l.id}>{l.descricao} · {reais(l.valor)} · {l.situacao} <small>{l.identificador}</small></p>)}
         {itens.error || cobrancas.error ? <p role="alert">Consulta financeira indisponível. Verifique a atualização do banco.</p> :
           coord && ['em_analise','vistoria'].includes(s.situacao) ?
-          <TaxasPedido key={lancadas.map(l=>l.id).join()} municipio={ctx.municipio.id} pedido={id} inicial={s.tipo==='inicial'} tarifas={disponiveis}/> :
+          <TaxasPedido atividades={codigos} key={lancadas.map(l=>l.id).join()} municipio={ctx.municipio.id} pedido={id} inicial={s.tipo==='inicial'} tarifas={disponiveis}/> :
           <p className="pequeno">A coordenação pode lançar taxas durante a análise ou vistoria.</p>}
         {coord && <Link href="/taxas">Conferir tabela municipal</Link>}
       </details>

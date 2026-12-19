@@ -59,6 +59,23 @@ export function Simulador({
   const [erro, avisar] = useState('');
   const [limite, mais] = useState(20);
   const base = useMemo(() => projetar(empresas), [empresas]);
+  const parcelas = useMemo(()=>{
+    const conferir = {abertura:0, renovacao:0, fiscalizacao:0, fiscalizacaoInicial:0, renovacaoVencida:0};
+    for(const e of base){
+      if(e.anual===null) continue;
+      for(const t of calcular(sugerir(e.cnaes,'renovacao').linhas).memoria){
+        if(t.grupo===2) conferir.renovacao+=t.total;
+        else conferir.fiscalizacao+=t.total;
+      }
+      if(e.regularizacao===null) continue;
+      for(const t of calcular(sugerir(e.cnaes,e.situacao==='vencido'?'renovacao':'abertura').linhas).memoria){
+        if(t.grupo===1) conferir.abertura+=t.total;
+        else if(t.grupo===2) conferir.renovacaoVencida+=t.total;
+        else conferir.fiscalizacaoInicial+=t.total;
+      }
+    }
+    return conferir;
+  },[base]);
   const mapeados = base.filter((e) => e.anual !== null);
   const anual = base.reduce((s, e) => s + (e.anual ?? 0), 0);
   const irregular = base.reduce((s, e) => s + (e.regularizacao ?? 0), 0);
@@ -225,6 +242,19 @@ export function Simulador({
       </p>
       {!individual ? (
         <>
+          <section className="bloco visa-caixa">
+            <h2>Como chegamos à projeção</h2>
+            <p>{mapeados.length} de {base.length} estabelecimentos calculados. {base.length-mapeados.length} fora da soma, com motivo na lista.</p>
+            <div className="grade-2">
+              <div><strong>Receita anual com transporte</strong>
+                <p>Renovação · {moeda(parcelas.renovacao)}<br/>Fiscalização · {moeda(parcelas.fiscalizacao)}<br/>Veículos · {quantidade} × {moeda(itens.get('194.31')!.centavos)} = {moeda(veiculos)}</p>
+                <b>Total · {moeda(anual+veiculos)}</b></div>
+              <div><strong>Regularização dos estabelecimentos</strong>
+                <p>Abertura · {moeda(parcelas.abertura)}<br/>Renovação vencida · {moeda(parcelas.renovacaoVencida)}<br/>Fiscalização · {moeda(parcelas.fiscalizacaoInicial)}</p>
+                <b>Total · {moeda(irregular)}</b></div>
+            </div>
+            <p className="pequeno">Cenários alternativos. Cadastro inicial e primeira emissão ficam fora dos totais. A referência 211.01 é de segunda via.</p>
+          </section>
           <div className="numeros">
             {resumo.map(([s, n, d]) => (
               <div key={s}>

@@ -1,0 +1,51 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LOGOS VISA • Demonstração</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f5;color:#102e38;font:16px/1.5 system-ui}header{background:#063e40;color:white}main,header div{max-width:1160px;margin:auto;padding:22px}header div,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header b{letter-spacing:2px}header span{color:#ffda79}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px}h2{font-size:21px}small,p{color:#51656b}button,input,select{font:inherit;border:1px solid #b9cfcc;background:white;color:#124e4d;border-radius:9px;padding:10px 14px;max-width:100%}button{font-weight:650;cursor:pointer}button:hover{box-shadow:0 0 0 2px #e9b643}button.primary{background:#00645f;color:white;border-color:#00645f}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}article,.hero{background:white;border:1px solid #dbe6e4;border-radius:16px;padding:22px;margin-bottom:16px}.grid{display:grid;grid-template-columns:1fr 1.35fr;gap:18px}.hero{background:#09494a;color:white}.hero strong{display:block;font-size:32px;color:#ffda79}label{display:block;margin:14px 0;font-weight:550}input:not([type=checkbox]),select{display:block;width:100%;margin-top:5px}input[type=checkbox]{accent-color:teal;width:18px;height:18px}b{font-variant-numeric:tabular-nums}section{border-bottom:1px solid #dee7e5;padding:12px 0}small{display:block}aside{background:#fff5d8;color:#694912;padding:12px;border-radius:9px;margin:14px 0}summary{cursor:pointer;font-weight:650}.active{color:#00645f;background:#d9f3ec;font-weight:bold}li{padding:9px;border-radius:7px}ol{padding-left:26px}footer{padding:12px 0;color:#51656b}#cert{border:5px double #00645f;text-align:center;padding:25px} @media(max-width:760px){.grid{display:block}main{padding:12px}article{padding:16px}}@media print{header,nav,button,.hide{display:none!important}.grid{display:block}article{break-inside:avoid}.hero,.hero strong{color:black}body{background:white}}
+</style>
+<header><div><b>LOGOS　/　VISA</b><span>Cururupu · Demonstração sem validade oficial</span></div></header>
+<main><nav id="nav"></nav><div id="app"></div><footer>Dados fictícios • Minuta municipal de Cururupu, anexo de 10 páginas • Sem conexão com arrecadação ou SIGFácil.</footer></main>
+<script>
+const {empresas,veiculo,cadastro}=/*DADOS*/;
+const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), $=id=>document.getElementById(id)
+let tab=0,idx=0,ren=0,frota=2,cad=true,emissao=0,step=0,pend=false,retorno=false;
+const etapas=['Receber processo','Conferir documentos','Gerar guia','Confirmar pagamento','Realizar vistoria','Decidir pedido','Alvará emitido'];
+const total=ls=>ls.reduce((n,l)=>n+l.total,0)
+function linhas(e,caso=true){
+ const base=e.cenarios[ren];if(!base)return [];
+ return [...base.map(t=>({...t,titulo:['','Abertura','Renovação','Fiscalização'][t.grupo]})),
+ ...(!ren&&cad?[{...cadastro,titulo:'Cadastro inicial'}]:[]),
+ ...(emissao?[{titulo:'Emissão • hipótese',codigo:'sem referência',total:emissao}]:[]),
+ ...(caso&&frota?[{...veiculo,titulo:frota+' veículos × '+money(veiculo.total),total:frota*veiculo.total}]:[])]
+}
+function memoria(ls){return ls.map(l=>'<section class="row"><div>'+l.titulo+'<small>'+l.codigo+(l.pagina?' · pág. '+l.pagina:'')+'</small></div><b>'+money(l.total)+'</b></section>').join('')}
+function go(t){tab=t;draw();scrollTo(0,0)}
+function mudar(){idx=+$('empresa').value;ren=+$('fase').value;cad=$('cad').checked;frota=Math.min(99999,Math.max(0,Math.floor(+$('frota').value)));emissao=Math.round(Math.min(100000,Math.max(0,+$('emissao').value))*100);step=0;pend=retorno=false;draw()}
+function draw(){
+ const e=empresas[idx],ls=linhas(e),v=total(ls),titulos=['Cálculo por empresa','Projeção municipal','Processo e alvará'];
+ $('nav').innerHTML=titulos.map((n,i)=>'<button class="'+(tab===i?'primary':'')+'" onclick="go('+i+')">0'+(i+1)+'　'+n+'</button>').join('')
+ const btn=(txt,action)=>'<button class="primary" onclick="'+action+'">'+txt+'</button>'
+ const resumo='<div class="hero">Total do cenário<strong>'+money(v)+'</strong>'+e.nome+' · CNAE '+e.codigo+'</div>'
+ const aviso='<aside>'+(emissao?'Primeira emissão com valor hipotético.':'Primeira emissão fora do total até confirmação do valor.')+' O item 211.01 corresponde à segunda via. Cadastro é um ato separado.</aside>'
+ if(tab===0){
+ $('app').innerHTML='<h1>Quanto custa regularizar uma empresa?</h1><div class="grid"><article><h2>Dados do cenário</h2><label>Atividade<select id="empresa">'+empresas.map((a,i)=>'<option value="'+i+'" '+(idx===i?'selected':'')+'>'+a.nome+'</option>').join('')+'</select></label><label>Pedido<select id="fase"><option>Abertura</option><option '+(ren?'selected':'')+'>Renovação anual</option></select></label><label><input type="checkbox" id="cad" '+(cad?'checked ':'')+(ren?'disabled':'')+'> Incluir cadastro inicial na abertura</label><label>Veículos elegíveis<input id="frota" type="number" min="0" max="99999" value="'+frota+'"></label><label>Primeira emissão em R$ · hipótese opcional<input id="emissao" type="number" min="0" step="0.01" value="'+emissao/100+'"></label><small>Alterar o cenário reinicia o processo de teste. A frota também é usada na projeção municipal.</small></article><article>'+(ls.length?resumo+memoria(ls)+aviso+'<div class="row">'+btn('Simular licenciamento →','go(2)')+'<button onclick="print()">Imprimir cálculo</button></div>':'<aside>Enquadramento incompleto. Revise a atividade antes de calcular. Este perfil fica fora da soma.</aside>')+'</article></div>';
+ document.querySelectorAll('select,input').forEach(x=>x.onchange=mudar);return}
+ if(tab===1){
+ const ok=empresas.filter(a=>a.cenarios[ren]),ex=empresas.filter(a=>!a.cenarios[ren]),somas=new Map()
+ for(const a of ok)for(const t of linhas(a,false))somas.set(t.titulo,(somas.get(t.titulo)||0)+t.total)
+ const geral=total(ok.flatMap(a=>linhas(a,false)))+frota*veiculo.total;
+ $('app').innerHTML='<h1>Projeção municipal</h1><p>Uma empresa fictícia por perfil. Cenários alternativos, sem somar abertura e renovação. A frota entra uma vez.</p><nav>'+btn(ren?'Ver abertura':'Ver renovação','ren=1-ren;step=0;pend=retorno=false;draw()')+'<button onclick="print()">Imprimir projeção</button></nav><div class="grid"><article><div class="hero">'+(ren?'Renovação anual':'Abertura')+' • '+ok.length+' de '+empresas.length+' perfis<strong>'+money(geral)+'</strong></div>'+[...somas,['Frota • '+frota+' veículos',frota*veiculo.total]].map(([k,n])=>'<section class="row">'+k+'<b>'+money(n)+'</b></section>').join('')+aviso+'<details><summary>'+ex.length+' fora da soma • enquadramento incompleto</summary>'+ex.map(a=>'<p>'+a.codigo+' · '+a.nome+'</p>').join('')+'</details></article><article><h2>Empresas sem a frota</h2>'+ok.map(a=>'<details><summary><section class="row">'+a.nome+'<b>'+money(total(linhas(a,false)))+'</b></section></summary>'+memoria(linhas(a,false))+'</details>').join('')+'</article></div>';return}
+ if(!ls.length){$('app').innerHTML=btn('Escolher atividade com valores disponíveis','go(0)');return}
+ const avancar=txt=>btn(txt,'step++;draw()')
+ const etapasUI=[
+ '<p>Entrada simulada pelo balcão. O cadastro da empresa já está preenchido.</p>'+avancar('Assumir análise'),
+ '<p>Lista ilustrativa para a reunião. Confira os documentos do processo.</p><label><input type="checkbox" id="doc1"> Cadastro da empresa</label><label><input type="checkbox" id="doc2"> Identificação do responsável</label><div id="erro" role="status"></div>'+btn('Conferir e calcular taxas',"verificar()"),
+ memoria(ls)+aviso+avancar('Gerar guia simulada'),
+ '<div class="hero">Guia fictícia • DEMO-001<strong>'+money(v)+'</strong>Sem valor para pagamento</div><p>Simule o retorno da arrecadação para liberar a vistoria.</p>'+avancar('Simular baixa do pagamento'),
+ pend?'<aside>Exigência registrada • corrigir o armazenamento e apresentar evidências. Prazo ilustrativo de 15 dias.</aside>'+btn('Registrar correção e agendar retorno','pend=false;retorno=true;draw()'):'<p>'+(retorno?'Retorno após correção.':'Vistoria de licenciamento.')+' Registre a situação do estabelecimento.</p><div class="row">'+avancar('Vistoria satisfatória')+btn('Registrar irregularidade','pend=true;draw()')+'</div>',
+ '<p>Documentação conferida, pagamento simulado e vistoria satisfatória. Decisão da coordenação.</p>'+avancar('Deferir e emitir alvará de teste'),
+ '<div id="cert"><b>CURURUPU • MODELO DIDÁTICO</b><h1>Alvará sanitário</h1><h2>Empresa fictícia 01</h2><p>'+e.nome+' · CNAE '+e.codigo+'</p><p>DEMO-001 · '+new Date().toLocaleDateString('pt-BR')+'</p><strong>SIMULAÇÃO • SEM VALIDADE OFICIAL</strong></div><br>'+btn('Imprimir modelo','print()')];
+ $('app').innerHTML='<h1>Licenciamento • DEMO-001</h1><p>'+e.nome+' · '+(ren?'Renovação':'Abertura')+' · '+money(v)+'</p><div class="grid"><article class="hide"><h2>Andamento</h2><ol>'+etapas.map((x,i)=>'<li class="'+(step===i?'active':'')+'">'+(i<step?'✓ ':'')+x+'</li>').join('')+'</ol><button onclick="step=0;pend=retorno=false;draw()">Reiniciar processo</button></article><article><h2>'+etapas[step]+'</h2>'+etapasUI[step]+(retorno?'<p>Histórico • exigência, correção e retorno.</p>':'')+'</article></div>'
+}
+function verificar(){if(!$('doc1').checked||!$('doc2').checked){$('erro').innerHTML='<aside>Solicite os documentos pendentes antes de prosseguir.</aside>';return}step++;draw()}
+draw()
+</script></html>

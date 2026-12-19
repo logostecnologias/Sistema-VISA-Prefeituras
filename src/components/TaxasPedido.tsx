@@ -1,12 +1,13 @@
 'use client';
 import { useActionState, useState } from 'react';
 import { taxaProcesso } from '@/app/(sistema)/pedidos/taxas';
+import { sugerirTaxasMunicipais } from '@/lib/sugerir-taxas';
 import { reais } from '@/lib/formato';
 
 export const modalidades = {
   abertura: 'Abertura do processo', fiscalizacao: 'Fiscalização', emissao: 'Emissão de alvará sanitário'
 };
-type Tarifa = {id:string; codigo:string; descricao:string; base_legal:string; valor:number; modalidade_pedido:keyof typeof modalidades};
+type Tarifa = {cnaes:string[];id:string; codigo:string; descricao:string; base_legal:string; valor:number; modalidade_pedido:keyof typeof modalidades};
 export function CadastroTaxa({municipio}:{municipio:string}) {
   const [r,acao,pendente]=useActionState(taxaProcesso,undefined);
   return <details className="bloco" style={{padding:18,marginBottom:18}}>
@@ -20,19 +21,26 @@ export function CadastroTaxa({municipio}:{municipio:string}) {
       </select></label>
       <div className="grade-2">{Object.entries({codigo:'Código local',codigo_receita:'Código da receita',descricao:'Atividade e enquadramento',base_legal:'Base legal e item',valor:'Valor fixo em R$'}).map(([k,v])=>
         <label key={k} className="campo">{v}<input name={k} maxLength={k==='codigo_receita'?30:250} required inputMode={k==='valor'?'decimal':'text'}/></label>)}</div>
+      <label className="campo">CNAEs para sugestão automática (opcional)
+        <input name="cnaes" placeholder="4721102, 1091102" maxLength={500}/>
+        <small>Use sete dígitos por atividade. Sem vínculo, a taxa fica disponível para seleção manual.</small>
+      </label>
       <button disabled={pendente} className="botao">Cadastrar taxa municipal</button>
     </form>
     {r&&<p role="status" className={'aviso '+(r.erro?'erro':'ok')}>{r.erro||r.ok}</p>}
   </details>;
 }
-export function TaxasPedido({municipio,pedido,tarifas,inicial}:{municipio:string;pedido:string;tarifas:Tarifa[];inicial:boolean}) {
+export function TaxasPedido({municipio,pedido,tarifas,inicial,atividades}:{atividades:string[];municipio:string;pedido:string;tarifas:Tarifa[];inicial:boolean}) {
   const [r,acao,pendente]=useActionState(taxaProcesso,undefined);
-  const [ids,marcar]=useState<string[]>([]);
+  const sugestao=sugerirTaxasMunicipais(tarifas,atividades,inicial);
+  const [ids,marcar]=useState<string[]>(sugestao.ids);
   const total=tarifas.filter(t=>ids.includes(t.id)).reduce((a,t)=>a+Math.round(t.valor*100),0);
   return <form action={acao} className="form">
     <input type="hidden" name="municipio" value={municipio}/>
     <input type="hidden" name="centavos" value={total}/>
     <input type="hidden" name="pedido" value={pedido}/>
+    <p className="aviso info">{sugestao.ids.length} tarifa(s) sugerida(s) pelo CNAE. Abertura e emissão usam a atividade principal. Fiscalização considera todas as atividades.</p>
+    {sugestao.revisar.length>0&&<p>Sem correspondência única, confira manualmente — {sugestao.revisar.join(', ')}.</p>}
     <p>Escolha somente os atos aplicáveis. Confira cobranças anteriores e inclua cada atividade fiscalizada uma única vez.</p>
     {Object.entries(modalidades).map(([k,v])=>{
       const opcoes=tarifas.filter(t=>t.modalidade_pedido===k);
