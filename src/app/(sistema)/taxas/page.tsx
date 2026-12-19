@@ -1,3 +1,4 @@
+import { ProjecaoSaoMateus } from '@/components/ProjecaoSaoMateus';
 import { CadastroTaxa } from '@/components/TaxasPedido';
 import Link from 'next/link';
 import { contexto, pode } from '@/lib/contexto';
@@ -71,7 +72,8 @@ export default async function Taxas() {
         </div>
       </div>
 
-      <section className="panorama" style={{ marginBottom: 28 }}>
+      {ctx.municipio.slug === 'saomateus' && <ProjecaoSaoMateus />}
+      {(ctx.municipio.slug !== 'saomateus' || lista.length > 0) && <section className="panorama" style={{ marginBottom: 28 }}>
         <p className="frase" style={{ fontSize: 'var(--fs-5)', maxWidth: '28ch' }}>
           <span className="fraco">Regularizar os {numero(nIrregulares)} estabelecimentos irregulares rende </span>
           <span className="destaque">{reais(regularizacao)}</span>
@@ -86,7 +88,7 @@ export default async function Taxas() {
           ) : null}
           Não inclui estabelecimentos de competência estadual, veículos nem taxas por evento.
         </p>
-      </section>
+      </section>}
 
       <div className="grade-2">
         <div style={{ display: 'grid', gap: 20 }}>

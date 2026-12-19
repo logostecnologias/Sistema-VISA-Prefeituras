@@ -1,3 +1,4 @@
+import { ProjecaoSaoMateus } from '@/components/ProjecaoSaoMateus';
 import Link from 'next/link';
 import { contexto } from '@/lib/contexto';
 import { supabaseServidor } from '@/lib/supabase';
@@ -31,6 +32,7 @@ export default async function PanoramaPagina() {
     return (
       <>
         <div className="cabeca"><h1>Panorama de {ctx.municipio.nome}</h1></div>
+        {ctx.municipio.slug === 'saomateus' && <ProjecaoSaoMateus />}
         <div className="bloco vazio">
           <h2 style={{ marginBottom: 8 }}>O cadastro do município ainda está vazio</h2>
           <p>
@@ -54,6 +56,7 @@ export default async function PanoramaPagina() {
   return (
     <>
       <div className="acoes-visa" style={{marginBottom:22}}>{['cururupu','demonstracao'].includes(ctx.municipio.slug)&&<a className="botao secundario" href="/apresentacao.html" target="_blank" rel="noopener">Demonstração guiada</a>}{ctx.municipio.slug==='cururupu'&&<Link className="botao" href="/taxas/simulador">Simular taxas de Cururupu</Link>}<Link className="botao secundario" href="/veiculos">Consultar frota</Link><Link className="botao secundario" href="/pedidos/servicos">Serviços sanitários</Link></div>
+      {ctx.municipio.slug === 'saomateus' && <ProjecaoSaoMateus />}
       <section className="panorama" aria-label="Situação do município">
         <p className="frase">
           <span className="fraco">De {numero(pan.empresas_ativas)} empresas ativas em {ctx.municipio.nome}, </span>
