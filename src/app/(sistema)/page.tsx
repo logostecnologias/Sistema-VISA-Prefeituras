@@ -53,7 +53,7 @@ export default async function PanoramaPagina() {
 
   return (
     <>
-      {ctx.municipio.slug==='cururupu'&&<div className="acoes-visa" style={{marginBottom:22}}><Link className="botao" href="/taxas/simulador">Simular taxas de Cururupu</Link><Link className="botao secundario" href="/veiculos">Consultar frota</Link><Link className="botao secundario" href="/pedidos/servicos">Serviços sanitários</Link></div>}
+      <div className="acoes-visa" style={{marginBottom:22}}>{ctx.municipio.slug==='cururupu'&&<Link className="botao" href="/taxas/simulador">Simular taxas de Cururupu</Link>}<Link className="botao secundario" href="/veiculos">Consultar frota</Link><Link className="botao secundario" href="/pedidos/servicos">Serviços sanitários</Link></div>
       <section className="panorama" aria-label="Situação do município">
         <p className="frase">
           <span className="fraco">De {numero(pan.empresas_ativas)} empresas ativas em {ctx.municipio.nome}, </span>

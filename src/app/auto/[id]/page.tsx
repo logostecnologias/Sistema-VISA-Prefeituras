@@ -21,7 +21,7 @@ export default async function Auto({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const ctx = await contexto();
   const sb = await supabaseServidor();
-  const { data: a } = await sb.from('autos').select('*, municipios(*)').eq('id', id).maybeSingle();
+  const { data: a } = await sb.from('autos').select('*, municipios(*)').eq('id', id).eq('municipio_id', ctx.municipio.id).maybeSingle();
   if (!a) notFound();
   const m = a.municipios;
   const { data: fiscal } = a.lavrado_por

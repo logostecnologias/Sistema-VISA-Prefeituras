@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export function NavPortal({ slug }: { slug: string }) {
+export function NavPortal({ slug, servicos }: { slug: string; servicos: boolean }) {
   const path = usePathname();
   const base = `/portal/${slug}`;
   const itens = [
     { href: base, rotulo: 'Início' },
-    ...(slug==='cururupu'?[{href:base+'/servicos',rotulo:'Serviços'}]:[]),
+    ...(servicos?[{href:base+'/servicos',rotulo:'Serviços'}]:[]),
     { href: `${base}/licenca`, rotulo: 'Pedir licença' },
     { href: `${base}/denuncia`, rotulo: 'Denunciar' },
     { href: `${base}/acompanhar`, rotulo: 'Acompanhar protocolo' },

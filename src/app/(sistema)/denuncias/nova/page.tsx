@@ -9,10 +9,10 @@ export const metadata = { title: 'Registrar denúncia' };
 
 export default async function NovaDenuncia({ searchParams }: { searchParams: Promise<{ estabelecimento?: string }> }) {
   const { estabelecimento } = await searchParams;
-  await contexto();
+  const ctx = await contexto();
   const sb = await supabaseServidor();
   const { data: e } = estabelecimento
-    ? await sb.from('estabelecimentos').select('id, nome_fantasia, razao_social, cnpj, logradouro, numero, bairro').eq('id', estabelecimento).maybeSingle()
+    ? await sb.from('estabelecimentos').select('id, nome_fantasia, razao_social, cnpj, logradouro, numero, bairro').eq('id', estabelecimento).eq('municipio_id', ctx.municipio.id).maybeSingle()
     : { data: null };
   return (
     <div style={{ maxWidth: 720 }}>

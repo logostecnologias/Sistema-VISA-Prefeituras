@@ -18,7 +18,7 @@ export default async function InicioPortal({ params }: { params: Promise<{ slug:
       </section>
 
       <div className="cartoes">
-        {slug==='cururupu'&&<Link className="cartao" href={base+'/servicos'}><h2>Serviços sanitários</h2><p>Peça uma vistoria, certidão, segunda via, serviço de transporte ou alteração cadastral.</p><span className="seta">Pedir ou consultar serviço →</span></Link>}
+        {pref.servicos_ativos&&<Link className="cartao" href={base+'/servicos'}><h2>Serviços sanitários</h2><p>Peça uma vistoria, certidão, segunda via, serviço de transporte ou alteração cadastral.</p><span className="seta">Pedir ou consultar serviço →</span></Link>}
         <Link className="cartao principal" href={`${base}/licenca`}>
           <h2>Pedir ou renovar licença sanitária</h2>
           <p>
@@ -48,7 +48,7 @@ export default async function InicioPortal({ params }: { params: Promise<{ slug:
         <header><h2>Quem precisa de licença sanitária</h2></header>
         <div className="corpo" style={{ display: 'grid', gap: 10, maxWidth: '75ch' }}>
           <p>
-            O risco sanitário de cada atividade segue a Resolução CIB/MA nº 88/2020. O sistema classifica as
+            O sistema classifica as
             atividades do seu CNPJ automaticamente quando você começa o pedido.
           </p>
           <p><strong>Baixo risco:</strong> dispensado de licença sanitária. Continua sujeito à fiscalização.</p>

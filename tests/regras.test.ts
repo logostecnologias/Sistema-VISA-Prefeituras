@@ -1,3 +1,4 @@
+import { fluxoPedido } from '../src/lib/fluxo';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { calcular, sugerir, tabela, projetar, perfis } from '../src/lib/simulacao';
@@ -69,4 +70,15 @@ test('Planilhas CSV e Excel, cabeçalho, CNPJ, aspas e datas', async () => {
   ]);
   const x = new File([await w.xlsx.writeBuffer()], 'frota.xlsx');
   assert.equal((await lerPlanilha(x, 'veiculos'))[0].placa, 'ABC1234');
+});
+
+test('Orientação acompanha as etapas e distingue saldo, documentos e retorno', () => {
+  assert.equal(fluxoPedido('recebida',0,undefined,false)[0],0);
+  assert.equal(fluxoPedido('pendente',0,undefined,false)[0],1);
+  assert.equal(fluxoPedido('em_analise',1,undefined,false)[0],1);
+  assert.equal(fluxoPedido('em_analise',0,undefined,true)[0],2);
+  assert.equal(fluxoPedido('vistoria',0,undefined,false)[0],3);
+  assert.equal(fluxoPedido('em_analise',0,'interditado',false)[0],3);
+  assert.equal(fluxoPedido('em_analise',0,'satisfatorio',false)[0],4);
+  for (const estado of ['cancelada','indeferida','deferida']) assert.equal(fluxoPedido(estado,1,'fechado',true)[0],5);
 });

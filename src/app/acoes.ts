@@ -37,23 +37,28 @@ export async function emitirAlvara(_: Estado, form: FormData): Promise<Estado> {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valida_ate)) return { erro: 'Informe a data de validade.' };
 
   const sb = await supabaseServidor();
-  const { data, error } = await sb
-    .from('licencas')
-    .insert({
-      municipio_id: ctx.municipio.id,
-      estabelecimento_id,
-      valida_ate,
-      atividades: String(form.get('atividades') ?? '').trim() || null,
-    })
-    .select('id')
-    .single();
-  if (error) return { erro: `Não foi possível emitir: ${error.message}` };
-  // alvará emitido a partir de um pedido: o pedido é deferido
   const pedido = String(form.get('solicitacao_id') ?? '');
-  if (pedido) {
-    const { error: e2 } = await sb.rpc('deferir_solicitacao', { p_id: pedido, p_licenca: data.id });
-    if (e2) console.error('deferir_solicitacao', e2.message);
+  const {data: alvo} = await sb.from('estabelecimentos').select('id').eq('id',estabelecimento_id).eq('municipio_id',ctx.municipio.id).maybeSingle();
+  if (!alvo) return {erro:'Estabelecimento fora do município.'};
+  if (!pedido) {
+    const {data: abertos, error} = await sb.from('solicitacoes').select('id').eq('municipio_id',ctx.municipio.id)
+      .eq('estabelecimento_id',estabelecimento_id).in('situacao',['recebida','em_analise','pendente','vistoria']).limit(1);
+    if (error || abertos?.length) return {erro:'Confira os pedidos na ficha e conclua a análise pelo pedido em aberto.'};
   }
+  const atividades = String(form.get('atividades') ?? '').trim() || null;
+  if (pedido) {
+    const {data: licenca, error} = await sb.rpc('emitir_pedido', {
+      p_municipio: ctx.municipio.id, p_pedido: pedido, p_estabelecimento: estabelecimento_id,
+      p_validade: valida_ate, p_atividades: atividades,
+    });
+    if (error || !licenca) return {erro: error?.message ?? 'Não foi possível concluir o pedido.'};
+    revalidatePath('/', 'layout');
+    redirect('/alvara/' + licenca);
+  }
+  const { data, error } = await sb.from('licencas').insert({
+    municipio_id: ctx.municipio.id, estabelecimento_id, valida_ate, atividades,
+  }).select('id').single();
+  if (error) return { erro: error.message };
   revalidatePath('/', 'layout');
   redirect(`/alvara/${data.id}`);
 }
@@ -154,7 +159,7 @@ export async function marcarRisco(form: FormData) {
   const auto = risco === 'automatico';
   const { error } = await sb.from('estabelecimentos')
     .update(auto ? { risco_manual: false } : { risco, risco_manual: true })
-    .eq('id', id);
+    .eq('id', id).eq('municipio_id', ctx.municipio.id);
   if (error) throw new Error(error.message);
   revalidatePath('/', 'layout');
 }

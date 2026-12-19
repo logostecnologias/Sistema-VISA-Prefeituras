@@ -1,3 +1,4 @@
+import { CadastroTaxa } from '@/components/TaxasPedido';
 import Link from 'next/link';
 import { contexto, pode } from '@/lib/contexto';
 import { supabaseServidor } from '@/lib/supabase';
@@ -12,7 +13,7 @@ export const metadata = { title: 'Taxas e receita' };
 type Taxa = {
   codigo_receita: string | null;
   id: string; codigo: string; descricao: string; base_legal: string | null; aplica_a: string; cobranca: string;
-  calculo: string; valor: number; riscos: Risco[]; tipo: string; em_unidade_fiscal: boolean; cnaes: string[];
+  modalidade_pedido?: string; calculo: string; valor: number; riscos: Risco[]; tipo: string; em_unidade_fiscal: boolean; cnaes: string[];
   padrao: boolean; valores_porte: Record<Porte, number> | null; tabela: string | null; item: string | null;
 };
 type Receita = { situacao: string; risco: Risco; estabelecimentos: number; valor: number };
@@ -58,6 +59,7 @@ export default async function Taxas() {
 
   return (
     <>
+      {editar && <CadastroTaxa municipio={m}/>}
       <div className="cabeca">
         <div>
           <h1>Taxas e receita</h1>
@@ -125,6 +127,7 @@ export default async function Taxas() {
                         )}
                         <p className="pequeno mudo" style={{ marginTop: 6 }}>
                           {t.calculo !== 'por_porte' && t.em_unidade_fiscal && `${reais(emReais(t, Number(t.valor)))} · `}
+                          {t.modalidade_pedido && <strong>Por pedido · {t.modalidade_pedido} · {t.base_legal} · </strong>}
                           {t.tabela ? `Tabela ${t.tabela}, item ${t.item}` : t.riscos.map((r) => RISCO[r].toLowerCase()).join(', ')}
                           {t.padrao && ' · vale quando nenhuma atividade tem item próprio'}
                           {!t.padrao && (t.tipo === 'licenca' || t.tipo === 'fiscalizacao') && t.aplica_a === 'estabelecimento' &&

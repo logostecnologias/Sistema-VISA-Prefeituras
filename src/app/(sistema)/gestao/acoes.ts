@@ -25,6 +25,7 @@ export async function configurar(_: Estado, f: FormData): Promise<Estado> {
       return { erro: 'Confira ' + k.replaceAll('_', ' ') + '.' };
     dados[k] = n;
   }
+  if ('servicos_ativos' in m) dados.servicos_ativos = f.get('servicos_ativos') === 'sim';
   for (const k of ['portal_ativo', 'provisoria_medio_risco']) dados[k] = f.get(k) === 'sim';
   for (const k of ['responsavel_nome', 'responsavel_cargo', 'contato_publico', 'sistema_arrecadacao'])
     dados[k] =

@@ -16,7 +16,7 @@ export function supabaseServico() {
 }
 
 export type PrefeituraPortal = {
-  id: string; slug: string; nome: string; uf: string; orgao_nome: string; secretaria_nome: string | null;
+  servicos_ativos: boolean; id: string; slug: string; nome: string; uf: string; orgao_nome: string; secretaria_nome: string | null;
   brasao_url: string | null; contato_publico: string | null; provisoria_medio_risco: boolean; provisoria_dias: number;
   texto_autodeclaracao: string | null; fotos_entrada: FotoEntrada[];
 };
@@ -24,10 +24,12 @@ export type PrefeituraPortal = {
 /** Prefeitura do portal pelo slug (só se ativa e com o portal ligado). */
 export const prefeituraDoPortal = cache(async (slug: string): Promise<PrefeituraPortal | null> => {
   if (!/^[a-z0-9-]+$/.test(slug)) return null;
+  const endereco = await slugDoEndereco();
+  if (endereco && endereco !== slug) return null;
   const { data } = await supabaseServico().from('municipios').select('*').eq('slug', slug).maybeSingle();
   if (!data || !data.ativo || data.portal_ativo === false) return null;
   return {
-    id: data.id, slug: data.slug, nome: data.nome, uf: data.uf, orgao_nome: data.orgao_nome,
+    servicos_ativos: data.servicos_ativos ?? (data.slug === 'cururupu'), id: data.id, slug: data.slug, nome: data.nome, uf: data.uf, orgao_nome: data.orgao_nome,
     secretaria_nome: data.secretaria_nome, brasao_url: data.brasao_url, contato_publico: data.contato_publico ?? null,
     provisoria_medio_risco: data.provisoria_medio_risco ?? false, provisoria_dias: data.provisoria_dias ?? 180,
     texto_autodeclaracao: data.texto_autodeclaracao ?? null, fotos_entrada: data.fotos_entrada ?? [],

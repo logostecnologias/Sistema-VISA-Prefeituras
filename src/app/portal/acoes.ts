@@ -1,6 +1,6 @@
 'use server';
 
-import { supabaseServico, prefeituraDoPortal } from '@/lib/servico';
+import { supabaseServico, prefeituraDoPortal, slugDoEndereco } from '@/lib/servico';
 import { cnpjValido } from '@/lib/cnpj';
 import { normalizarCnpj } from '@/lib/formato';
 import { arquivosDoForm, enviarArquivos } from '@/lib/arquivos';
@@ -24,6 +24,8 @@ async function municipio(slug: string) {
 
 /** Consultas usadas também pelo balcão: valem mesmo com o portal desligado. */
 async function municipioAtivo(slug: string) {
+  const endereco = await slugDoEndereco();
+  if (endereco && endereco !== slug) throw new Error("Município inválido.");
   if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('Município inválido.');
   const { data } = await supabaseServico().from('municipios').select('id').eq('slug', slug).eq('ativo', true).maybeSingle();
   if (!data) throw new Error('Município não encontrado.');

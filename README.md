@@ -117,3 +117,12 @@ Brasão e fotos da entrada (até 6, com legenda e crédito), depois da migration
 ```bash
 node scripts/marca-municipio.mjs scripts/municipios/cururupu.json
 ```
+
+## Processos e taxas municipais • 19/12/2026
+
+- [Fluxo da equipe e consultas do SIGFácil](docs/Fluxo-VISA.md)
+- [Conferência do anexo da minuta de Cururupu](docs/Conferencia-taxas.md). Para reproduzir, instale PyMuPDF e execute `python scripts/conferir-minuta.py "caminho-do-pdf"`.
+- Atualização a partir de 17/12. Em cópia de homologação, aplique apenas `supabase/aplicar-producao-20261219.sql`. Para instalação vazia, use o instalador completo. Preserve um backup antes de atualizar produção. A aplicação depende das novas funções, publique depois da migração. Teste as duas rotas do banco com `npm test` e, com VISA_TEST_INSTALADOR=1, `node tests/banco.mjs`.
+- Em Gestão, ative os serviços adicionais por município. A migração preserva a disponibilidade anterior de Cururupu. Não altera o catálogo de outros municípios.
+- Em Taxas, a coordenação cadastra valores fixos em reais, código de receita e fundamento de cada ato. No pedido em análise ou vistoria, selecione as tarifas, revise o total e confirme a justificativa. Quando aplicável, use códigos distintos por atividade fiscalizada. Não duplique fatos já cobrados pelo lote anual. O sistema evita repetição da mesma tarifa no exercício e da abertura no estabelecimento. Confirme antes de adotar regras que admitam várias emissões da mesma tarifa por exercício.
+- Não há sincronização automática com o Estado. Os valores simulados de Cururupu permanecem separados. A arrecadação usa a exportação e o retorno já disponíveis em Cobrança.

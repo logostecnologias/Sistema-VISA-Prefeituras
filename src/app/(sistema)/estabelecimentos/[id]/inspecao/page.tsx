@@ -21,8 +21,8 @@ export default async function Inspecao({
   const [{ data: roteiros }, { data: sugerido }, { data: p }, { data: d }] = await Promise.all([
     sb.from('roteiros').select('id, codigo, nome, base_legal, itens').eq('ativo', true).order('nome'),
     sb.rpc('roteiro_sugerido', { p_estabelecimento: id }),
-    pedido ? sb.from('solicitacoes').select('id, protocolo').eq('id', pedido).maybeSingle() : Promise.resolve({ data: null }),
-    denuncia ? sb.from('denuncias').select('id, protocolo').eq('id', denuncia).maybeSingle() : Promise.resolve({ data: null }),
+    pedido ? sb.from('solicitacoes').select('id, protocolo').eq('id', pedido).eq('estabelecimento_id', id).eq('municipio_id', ctx.municipio.id).maybeSingle() : Promise.resolve({ data: null }),
+    denuncia ? sb.from('denuncias').select('id, protocolo').eq('id', denuncia).eq('municipio_id', ctx.municipio.id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const voltar = p ? `/pedidos/${p.id}` : d ? `/denuncias/${d.id}` : '';
   return (

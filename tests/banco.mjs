@@ -50,6 +50,7 @@ insert into auth.users values ('${u}');
 insert into municipios (id,nome,slug,uf,codigo_receita) values ('${m}','Cururupu','cururupu','MA','9991');
 insert into membros (municipio_id,user_id,papel,nome) values ('${m}','${u}','admin','Teste');
 set test.usuario='${u}';`);
+await executar("update municipios set servicos_ativos=true");
 await executar(readFileSync('supabase/cururupu-taxas-lc367.sql', 'utf8'));
 await executar('set role authenticated;');
 const consulta = async (sql) => (await executar(sql))[0].rows;
@@ -140,4 +141,60 @@ await rejeitar( acompanhar(serv.chave),/permission denied/);
 await executar("reset role;");
 await executar(readFileSync("supabase/aplicar-producao-20261217.sql","utf8"),"atualização");
 console.log('OK • histórico, serviços, acesso público e reaplicação transacional');
+await executar(readFileSync('supabase/aplicar-producao-20261219.sql','utf8'),'atualização 19');
+const outra='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const proc='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const est=(await consulta(`select id from estabelecimentos where cnpj='${pessoa}'`))[0].id;
+await executar(`
+insert into municipios(id,nome,slug,uf,codigo_receita) values('${outra}','Segundo município','segundo','MA','9992');
+insert into estabelecimentos(municipio_id,cnpj) values('${outra}','${pessoa}');
+insert into solicitacoes(id,municipio_id,protocolo_ano,protocolo_numero,protocolo,tipo,estabelecimento_id,cnpj,razao_social,cnae_principal,solicitante_nome,risco)
+values('${proc}','${m}',2026,1,'P-2026-00001','inicial','${est}','${pessoa}','Teste','${exemplos.cnaes[0]}','Teste','medio');
+insert into taxas(municipio_id,codigo,descricao,base_legal,aplica_a,cobranca,valor,tipo,codigo_receita,modalidade_pedido)
+ select m.id,k,k,'Lei de teste','estabelecimento','por_evento',10.12,'evento','90',k
+ from municipios m cross join unnest(array['abertura','fiscalizacao','emissao']) k;
+set role authenticated`);
+const gerarPedido = (cidade,ids) => `select lancar_pedido('${cidade}','${proc}',array[${ids.map(id=>"'"+id+"'::uuid").join(',')}],'Enquadramento de teste',3036) as total`;
+const ids=(await consulta("select id from taxas where modalidade_pedido is not null")).map(t=>t.id);
+assert.equal(ids.length,3);
+await rejeitar(gerarPedido(m,ids),/permissão/);
+await executar("reset role; update membros set papel='admin'");
+const alheia=(await consulta(`select id from taxas where municipio_id='${outra}' limit 1`))[0].id;
+await executar("set role authenticated");
+assert.equal((await consulta(`select * from estabelecimentos where municipio_id='${outra}'`)).length,0);
+await rejeitar(gerarPedido(outra,ids),/permissão/);
+const decidir=`select emitir_pedido('${m}','${proc}','${est}',current_date+365,null)`;
+await rejeitar(decidir,/análise/);
+const mover=(acao)=>executar(`select tramitar_solicitacao('${proc}','${acao}')`);
+await mover('assumir');
+await executar(`reset role;update solicitacoes set tipo='renovacao' where id='${proc}';set role authenticated`);
+await rejeitar(gerarPedido(m,ids),/inicial/);
+await executar(`reset role; update solicitacoes set tipo='inicial' where id='${proc}';set role authenticated`);
+await rejeitar(gerarPedido(m,[...ids,alheia]),/outro município/);
+assert.equal((await consulta("select id from lancamentos where origem='pedido'")).length,0);
+await rejeitar(gerarPedido(m,ids).replace(',3036)',',999)'),/valor mudou/);
+assert.equal(Number((await consulta(gerarPedido(m,ids)))[0].total),30.36);
+await rejeitar(gerarPedido(m,ids),/já lançada/);
+const pagamentos=(await consulta("select identificador,valor from lancamentos where origem='pedido'"))
+  .map(l=>({identificador:l.identificador,valor_pago:l.valor,pago_em:new Date().toISOString().slice(0,10)}));
+assert.equal((await consulta(`select * from registrar_pagamentos('${m}','${JSON.stringify(pagamentos)}'::jsonb,'retorno')`)).filter(x=>x.ok).length,3);
+await mover('vistoria');
+const vistoriar=(resultado)=>executar(`insert into inspecoes(municipio_id,estabelecimento_id,solicitacao_id,resultado,exigencias,fiscal_id)
+ values('${m}','${est}','${proc}','${resultado}','Revisar limpeza','${u}')`);
+await vistoriar('com_exigencias');
+assert.equal((await consulta("select situacao from solicitacoes"))[0].situacao,'pendente');
+await rejeitar(decidir,/análise/);
+await mover('vistoria');
+await vistoriar('satisfatorio');
+await executar(`reset role;update documentos_exigidos set obrigatorio=true,ativo=true where municipio_id='${m}';set role authenticated`);
+await rejeitar(decidir,/documentos/);
+assert.equal((await consulta(`select id from licencas where estabelecimento_id='${est}'`)).length,0);
+await executar(`reset role;
+insert into anexos(municipio_id,solicitacao_id,tipo,nome,caminho)
+ select '${m}','${proc}',codigo,'teste.pdf','${m}/solicitacoes/${proc}/'||codigo from documentos_exigidos where municipio_id='${m}';
+set role authenticated`);
+await executar(decidir);
+await rejeitar(decidir,/análise/);
+assert.equal((await consulta("select situacao from solicitacoes"))[0].situacao,'deferida');
+console.log('OK • duas prefeituras, três taxas, rollback, exigência, retorno, emissão e decisão única');
 await db.close();

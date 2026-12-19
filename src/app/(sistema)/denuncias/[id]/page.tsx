@@ -15,7 +15,7 @@ export default async function Denuncia({
   const { novo, buscar, registrado } = await searchParams;
   const ctx = await contexto();
   const sb = await supabaseServidor();
-  const { data: d } = await sb.from('denuncias').select('*').eq('id', id).maybeSingle();
+  const { data: d } = await sb.from('denuncias').select('*').eq('id', id).eq('municipio_id', ctx.municipio.id).maybeSingle();
   if (!d) notFound();
 
   const termo = (buscar ?? '').replace(/[%,()]/g, ' ').trim();
@@ -24,7 +24,7 @@ export default async function Denuncia({
     sb.from('andamentos').select('quando, texto, publico, autor_id').eq('denuncia_id', id).order('quando', { ascending: false }),
     sb.from('membros').select('user_id, nome, papel').eq('municipio_id', d.municipio_id).eq('ativo', true).order('nome'),
     d.estabelecimento_id
-      ? sb.from('v_estabelecimentos').select('id, nome_fantasia, razao_social, cnpj, logradouro, numero, bairro, situacao').eq('id', d.estabelecimento_id).maybeSingle()
+      ? sb.from('v_estabelecimentos').select('id, nome_fantasia, razao_social, cnpj, logradouro, numero, bairro, situacao').eq('id', d.estabelecimento_id).eq('municipio_id', ctx.municipio.id).maybeSingle()
       : Promise.resolve({ data: null }),
     termo.length >= 3
       ? sb.from('estabelecimentos').select('id, nome_fantasia, razao_social, cnpj, logradouro, numero, bairro')

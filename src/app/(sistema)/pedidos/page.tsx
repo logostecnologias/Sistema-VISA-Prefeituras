@@ -53,7 +53,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
             <Link href={`/portal/${ctx.municipio.slug}`} target="_blank">/portal/{ctx.municipio.slug}</Link>
           </p>
         </div>
-        <div className="acoes-visa">{ctx.municipio.slug==='cururupu'&&<Link href="/pedidos/servicos" className="botao secundario">Serviços sanitários</Link>}<Link href="/pedidos/novo" className="botao">Registrar pedido</Link></div>
+        <div className="acoes-visa"><Link href="/pedidos/fluxo" className="botao secundario">Ver fluxograma</Link><Link href="/pedidos/servicos" className="botao secundario">Serviços sanitários</Link><Link href="/pedidos/novo" className="botao">Registrar pedido</Link></div>
       </div>
 
       <form className="filtros">

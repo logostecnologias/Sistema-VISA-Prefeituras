@@ -1,3 +1,6 @@
+import { fluxoPedido } from '@/lib/fluxo';
+import { TaxasPedido } from '@/components/TaxasPedido';
+import { reais } from '@/lib/formato';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { contexto, pode } from '@/lib/contexto';
@@ -22,7 +25,7 @@ export default async function Pedido({
   const { registrado } = await searchParams;
   const ctx = await contexto();
   const sb = await supabaseServidor();
-  const { data: s } = await sb.from('solicitacoes').select('*').eq('id', id).maybeSingle();
+  const { data: s } = await sb.from('solicitacoes').select('*').eq('id', id).eq('municipio_id', ctx.municipio.id).maybeSingle();
   if (!s) notFound();
   const codigos = [s.cnae_principal, ...(s.cnaes_secundarios ?? [])];
 
@@ -49,6 +52,22 @@ export default async function Pedido({
   const respondidas = Object.entries((s.respostas ?? {}) as Record<string, boolean>);
   const tipoDocs = new Map((docs ?? []).map((d: { codigo: string; descricao: string }) => [d.codigo, d.descricao]));
 
+  const [itens, cobrancas, visita] = await Promise.all([
+    sb.from('taxas').select('id,codigo,descricao,base_legal,valor,modalidade_pedido')
+      .eq('municipio_id',ctx.municipio.id).eq('ativa',true).not('modalidade_pedido','is',null).order('codigo'),
+    sb.from('lancamentos').select('id,taxa_id,descricao,valor,situacao,modalidade_pedido,identificador')
+      .eq('municipio_id',ctx.municipio.id).eq('solicitacao_id',id).neq('situacao','cancelado'),
+    sb.from('inspecoes').select('resultado').eq('municipio_id',ctx.municipio.id).eq('solicitacao_id',id)
+      .order('realizada_em',{ascending:false}).order('criado_em',{ascending:false}).limit(1).maybeSingle(),
+  ]);
+  const faltam = (docs ?? []).filter((d:{obrigatorio:boolean;codigo:string}) => d.obrigatorio && !anexos?.some(a=>a.tipo===d.codigo)).length;
+  const lancadas = cobrancas.data ?? [];
+  const saldo = lancadas.some(l=>l.situacao!=='pago');
+  const [etapa, orientacao] = fluxoPedido(s.situacao, faltam, visita.data?.resultado, saldo);
+  const disponiveis = (itens.data ?? []).filter(t=>!lancadas.some(l=>l.taxa_id===t.id ||
+    (t.modalidade_pedido!=='fiscalizacao' && l.modalidade_pedido===t.modalidade_pedido)));
+  const etapas = ['Entrada','Documentos','Taxas','Vistoria','Decisão','Conclusão'];
+
   return (
     <>
       <p className="pequeno" style={{ marginBottom: 14 }}><Link href="/pedidos">Pedidos de licença</Link></p>
@@ -67,6 +86,30 @@ export default async function Pedido({
           {SITUACAO_PEDIDO[s.situacao]}
         </span>
       </div>
+
+      <section className="bloco" style={{padding:18,marginBottom:18}}>
+        <h2>Próxima ação</h2>
+        <ol style={{display:'flex',flexWrap:'wrap',gap:8,listStyle:'none',padding:0,marginBlock:14}}>
+          {etapas.map((nome,i)=><li key={nome} className={'etiqueta '+(i===etapa?'info':'')} aria-current={i===etapa?'step':undefined}>
+            {i+1} · {nome}</li>)}
+        </ol>
+        <p>{orientacao}</p>
+        {aberto && faltam>0 && <p className="aviso erro">Documentos obrigatórios sem anexo correspondente: {faltam}</p>}
+        <div className="acoes-linha" style={{marginTop:12}}>
+          {s.estabelecimento_id && <Link href={'/estabelecimentos/'+s.estabelecimento_id}>Ficha, autos e histórico</Link>}
+          {s.licenca_id && <Link href={'/alvara/'+s.licenca_id}>Abrir alvará</Link>}
+          {coord && <Link href="/cobranca">Cobrança e pagamentos</Link>}
+        </div>
+      </section>
+      <details className="bloco" style={{padding:18,marginBottom:18}} open={saldo}>
+        <summary style={{cursor:'pointer'}}><strong>Taxas do pedido · {reais(lancadas.reduce((a,l)=>a+Math.round(l.valor*100),0)/100)}</strong></summary>
+        {lancadas.map(l=><p key={l.id}>{l.descricao} · {reais(l.valor)} · {l.situacao} <small>{l.identificador}</small></p>)}
+        {itens.error || cobrancas.error ? <p role="alert">Consulta financeira indisponível. Verifique a atualização do banco.</p> :
+          coord && ['em_analise','vistoria'].includes(s.situacao) ?
+          <TaxasPedido key={lancadas.map(l=>l.id).join()} municipio={ctx.municipio.id} pedido={id} inicial={s.tipo==='inicial'} tarifas={disponiveis}/> :
+          <p className="pequeno">A coordenação pode lançar taxas durante a análise ou vistoria.</p>}
+        {coord && <Link href="/taxas">Conferir tabela municipal</Link>}
+      </details>
 
       {provVigente && (
         <p className="aviso info" style={{ marginBottom: 16 }}>
@@ -89,7 +132,7 @@ export default async function Pedido({
           {s.estabelecimento_id && pode.fiscalizar(ctx.papel) && (
             <Link className="botao secundario" href={`/estabelecimentos/${s.estabelecimento_id}/inspecao?pedido=${id}`}>Registrar vistoria</Link>
           )}
-          {s.estabelecimento_id && coord && (
+          {s.estabelecimento_id && coord && (etapa===4 || (etapa===2 && !faltam && (!visita.data || visita.data.resultado==='satisfatorio'))) && !visita.error && !cobrancas.error && docs && anexos && (
             <Link className="botao" href={`/estabelecimentos/${s.estabelecimento_id}/alvara?pedido=${id}`}>Deferir e emitir alvará</Link>
           )}
           <FormAcao acao={tramitarPedido} ocultos={{ id, acao: 'exigir' }} abrir="Pedir complementação" botao="Enviar ao requerente"

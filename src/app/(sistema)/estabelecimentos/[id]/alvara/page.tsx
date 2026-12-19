@@ -16,7 +16,7 @@ export default async function EmitirAlvara({
   const ctx = await contexto();
   if (!pode.emitirAlvara(ctx.papel)) redirect(`/estabelecimentos/${id}`);
   const sb = await supabaseServidor();
-  const { data: e } = await sb.from('v_estabelecimentos').select('*').eq('id', id).maybeSingle<Estabelecimento>();
+  const { data: e } = await sb.from('v_estabelecimentos').select('*').eq('id', id).eq('municipio_id', ctx.municipio.id).maybeSingle<Estabelecimento>();
   if (!e) notFound();
   if (e.situacao === 'estadual' || e.situacao === 'nao_sujeito') redirect(`/estabelecimentos/${id}`);
 
@@ -27,7 +27,7 @@ export default async function EmitirAlvara({
     sb.from('inspecoes').select('realizada_em, resultado').eq('estabelecimento_id', id)
       .order('realizada_em', { ascending: false }).limit(1).maybeSingle(),
     pedidoId
-      ? sb.from('solicitacoes').select('id, protocolo, situacao').eq('id', pedidoId).eq('estabelecimento_id', id).maybeSingle()
+      ? sb.from('solicitacoes').select('id, protocolo, situacao').eq('id', pedidoId).eq('municipio_id', ctx.municipio.id).eq('estabelecimento_id', id).maybeSingle()
       : sb.from('solicitacoes').select('id, protocolo, situacao').eq('estabelecimento_id', id)
           .in('situacao', ['recebida', 'em_analise', 'pendente', 'vistoria']).limit(1).maybeSingle(),
     sb.from('lancamentos').select('situacao, valor').eq('estabelecimento_id', id).eq('exercicio', ano).neq('situacao', 'cancelado'),

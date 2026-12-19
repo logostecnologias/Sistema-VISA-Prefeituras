@@ -7,7 +7,7 @@ import type { Estado } from '@/app/acoes';
 export async function solicitarServico(_: Estado, f: FormData): Promise<Estado> {
   const campo = (k: string) => String(f.get(k) ?? '').trim();
   const pref = await prefeituraDoPortal(campo('slug'));
-  if (!pref || pref.slug !== 'cururupu') return { erro: 'Portal indisponível.' };
+  if (!pref?.servicos_ativos) return { erro: 'Portal indisponível.' };
   const sb = supabaseServico();
   if (campo('acao') === 'consultar') {
     const { data, error } = await sb.rpc('consultar_servico', {

@@ -5,7 +5,7 @@ import { servicos } from '@/lib/servicos';
 import { solicitarServico } from './acoes';
 export default async function Servicos({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (slug !== 'cururupu' || !(await prefeituraDoPortal(slug))) notFound();
+  if (!(await prefeituraDoPortal(slug))?.servicos_ativos) notFound();
   return (
     <div className="grade-2">
       <section className="bloco visa-caixa">

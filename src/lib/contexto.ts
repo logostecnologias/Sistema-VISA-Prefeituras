@@ -45,6 +45,7 @@ export const contexto = cache(async (): Promise<Contexto> => {
   }
   const membro = membros?.find((m) => m.municipio_id === municipio.id);
 
+  if (!membro && (await sb.rpc('eh_operador')).data !== true) redirect('/sem-acesso');
   return {
     usuario: { id: u.user.id, email: u.user.email ?? '' },
     nome: membro?.nome ?? u.user.email ?? '',

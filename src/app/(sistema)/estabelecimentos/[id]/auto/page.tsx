@@ -17,7 +17,7 @@ export default async function LavrarAuto({
   if (!pode.fiscalizar(ctx.papel)) redirect(`/estabelecimentos/${id}`);
   const sb = await supabaseServidor();
   const { data: e } = await sb.from('estabelecimentos')
-    .select('id, nome_fantasia, razao_social, cnpj, logradouro, numero, bairro').eq('id', id).maybeSingle();
+    .select('id, nome_fantasia, razao_social, cnpj, logradouro, numero, bairro').eq('id', id).eq('municipio_id', ctx.municipio.id).maybeSingle();
   if (!e) notFound();
   const prazoDefesa = (ctx.municipio as { prazo_defesa_dias?: number }).prazo_defesa_dias ?? 15;
   return (

@@ -11,6 +11,7 @@ import { MarcaRisco } from './Selo';
 import type { Situacao } from '@/lib/tipos';
 
 type Props = {
+  inicial?: string;
   slug: string;
   modo: 'portal' | 'equipe';
   provisoria: boolean;
@@ -21,10 +22,10 @@ type Props = {
 
 const ETAPAS = ['Empresa', 'Atividades', 'Documentos e envio'];
 
-export function FormLicenca({ slug, modo, provisoria, provisoriaDias, declaracao, enviar }: Props) {
+export function FormLicenca({ inicial='', slug, modo, provisoria, provisoriaDias, declaracao, enviar }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const [etapa, setEtapa] = useState(0);
-  const [cnpj, setCnpj] = useState('');
+  const [cnpj, setCnpj] = useState(mascararCnpj(inicial));
   const [consulta, setConsulta] = useState<Extract<ConsultaCnpj, { cnpj: string }> | null>(null);
   const [principal, setPrincipal] = useState('');
   const [secundarios, setSecundarios] = useState('');

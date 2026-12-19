@@ -20,7 +20,7 @@ export default async function Ficha({
   const ctx = await contexto();
   const sb = await supabaseServidor();
 
-  const { data: e } = await sb.from('v_estabelecimentos').select('*').eq('id', id).maybeSingle<Estabelecimento>();
+  const { data: e } = await sb.from('v_estabelecimentos').select('*').eq('id', id).eq('municipio_id', ctx.municipio.id).maybeSingle<Estabelecimento>();
   if (!e || e.municipio_id!==ctx.municipio.id) notFound();
 
   const codigos = [e.cnae_principal, ...e.cnaes_secundarios].filter(Boolean) as string[];
@@ -60,6 +60,7 @@ export default async function Ficha({
     : e.situacao === 'vencido' ? `desde ${data(e.valida_ate)}` : undefined;
 
   // histórico unificado
+  const aberto = pedidos?.find(p=>['recebida','em_analise','pendente','vistoria'].includes(p.situacao));
   const {data:anteriores}=await sb.from('alvaras_anteriores').select('numero,emitido,validade').eq('municipio_id',ctx.municipio.id).eq('estabelecimento_id',id);
   const eventos = [
     ...(anteriores??[]).map(l=>({quando:l.emitido,tipo:'alvara' as const,
@@ -113,13 +114,15 @@ export default async function Ficha({
           </p>
           <div className="acoes">
             {sujeito && pode.fiscalizar(ctx.papel) && (
-              <Link className="botao" href={`/estabelecimentos/${e.id}/inspecao`}>Registrar inspeção</Link>
+              <Link className="botao" href={`/estabelecimentos/${e.id}/inspecao`+(aberto?'?pedido='+aberto.id:'')}>Registrar inspeção</Link>
             )}
             {municipal && e.situacao !== 'encerrado' && pode.emitirAlvara(ctx.papel) && (
-              <Link className="botao secundario" href={`/estabelecimentos/${e.id}/alvara`}>
-                {e.licenca_id ? 'Renovar alvará' : 'Emitir alvará'}
+              <Link className="botao secundario" href={aberto?'/pedidos/'+aberto.id:`/estabelecimentos/${e.id}/alvara`}>
+                {aberto ? 'Resolver pedido' : e.licenca_id ? 'Renovar alvará' : 'Emitir alvará'}
               </Link>
             )}
+            {aberto ? <Link className="botao secundario" href={'/pedidos/'+aberto.id}>{aberto.protocolo}</Link> :
+              e.cnpj && <Link className="botao secundario" href={'/pedidos/novo?empresa='+e.id}>Iniciar regularização</Link>}
             {e.licenca_id && <Link className="botao secundario" href={`/alvara/${e.licenca_id}`}>Ver alvará</Link>}
             {pode.fiscalizar(ctx.papel) && (
               <Link className="botao secundario" href={`/estabelecimentos/${e.id}/auto`}>Lavrar auto</Link>

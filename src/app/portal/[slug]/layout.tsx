@@ -25,7 +25,7 @@ export default async function LayoutPortal({ children, params }: { children: Rea
               <strong>{pref.orgao_nome}</strong>
             </span>
           </Link>
-          <NavPortal slug={slug} />
+          <NavPortal servicos={pref.servicos_ativos} slug={slug} />
         </div>
         <div className="portal-faixa" />
       </header>

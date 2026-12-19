@@ -20,6 +20,7 @@ export default async function Gestao() {
   const cfg = m as unknown as Record<string, unknown>;
   const campos: Campo[] = Object.entries({
     portal_ativo: 'Portal público',
+    ...('servicos_ativos' in m ? {servicos_ativos: 'Serviços sanitários no portal'} : {}),
     provisoria_medio_risco: 'Provisória para médio risco',
     provisoria_dias: 'Provisória em dias (30 a 365)',
     validade_alvara_meses: 'Validade em meses (1 a 120)',

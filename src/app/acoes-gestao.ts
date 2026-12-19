@@ -44,10 +44,12 @@ export async function registrarPedidoEquipe(form: FormData): Promise<ResultadoPe
 }
 
 export async function tramitarPedido(_: Estado, form: FormData): Promise<Estado> {
-  await contexto();
+  const ctx = await contexto();
   const id = txt(form, 'id', 40);
   const acao = txt(form, 'acao', 30);
   const sb = await supabaseServidor();
+  const { data: local } = await sb.from('solicitacoes').select('id').eq('id', id).eq('municipio_id', ctx.municipio.id).maybeSingle();
+  if (!local) return { erro: 'Pedido não encontrado neste município.' };
   const { error } = await sb.rpc('tramitar_solicitacao', {
     p_id: id, p_acao: acao, p_texto: txt(form, 'texto') || null, p_prazo: txt(form, 'prazo', 10) || null,
   });
@@ -64,6 +66,8 @@ export async function anexarAoPedido(_: Estado, form: FormData): Promise<Estado>
   if (typeof arquivos === 'string') return { erro: arquivos };
   if (!arquivos.length) return { erro: 'Escolha um arquivo.' };
   const sb = await supabaseServidor();
+  const {data: local} = await sb.from('solicitacoes').select('id').eq('id',id).eq('municipio_id',ctx.municipio.id).maybeSingle();
+  if (!local) return {erro:'Registro fora do município ativo.'};
   const { enviados, falhas } = await enviarArquivos(sb, `${ctx.municipio.id}/solicitacoes/${id}`, arquivos);
   if (enviados.length) {
     const { error } = await sb.from('anexos').insert(enviados.map((a) => ({
@@ -97,9 +101,11 @@ export async function registrarDenunciaEquipe(_: Estado, form: FormData): Promis
 }
 
 export async function tramitarDenuncia(_: Estado, form: FormData): Promise<Estado> {
-  await contexto();
+  const ctx = await contexto();
   const id = txt(form, 'id', 40);
   const sb = await supabaseServidor();
+  const {data: local} = await sb.from('denuncias').select('id').eq('id',id).eq('municipio_id',ctx.municipio.id).maybeSingle();
+  if (!local) return {erro:'Registro fora do município ativo.'};
   const dados: Record<string, string> = {};
   for (const k of ['responsavel', 'prazo', 'estabelecimento', 'situacao']) if (form.get(k)) dados[k] = txt(form, k, 60);
   const { error } = await sb.rpc('tramitar_denuncia', {
@@ -150,7 +156,7 @@ export async function andamentoAuto(_: Estado, form: FormData): Promise<Estado> 
   const mudanca: Record<string, unknown> = { situacao, encerrado_motivo: txt(form, 'motivo', 1000) || null };
   if (form.has('penalidade')) mudanca.penalidade = txt(form, 'penalidade', 500) || null;
   if (valor) mudanca.valor_multa = Number(valor);
-  const { error } = await sb.from('autos').update(mudanca).eq('id', id);
+  const { error } = await sb.from('autos').update(mudanca).eq('id', id).eq('municipio_id',ctx.municipio.id).select('id').single();
   if (error) return { erro: limpo(error.message) };
   revalidatePath(`/auto/${id}`);
   revalidatePath('/prazos');
@@ -224,8 +230,10 @@ export async function exportarLote(_: Estado, form: FormData): Promise<Estado> {
 }
 
 export async function cancelarLancamento(_: Estado, form: FormData): Promise<Estado> {
-  await contexto();
+  const ctx = await contexto();
   const sb = await supabaseServidor();
+  const {data: local} = await sb.from('lancamentos').select('id').eq('id',txt(form, 'id', 40)).eq('municipio_id',ctx.municipio.id).maybeSingle();
+  if (!local) return {erro:'Registro fora do município ativo.'};
   const { error } = await sb.rpc('cancelar_lancamento', { p_id: txt(form, 'id', 40), p_motivo: txt(form, 'motivo', 500) });
   if (error) return { erro: limpo(error.message) };
   revalidatePath('/cobranca');
