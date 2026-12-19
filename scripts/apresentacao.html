@@ -19,7 +19,7 @@ function linhas(e,caso=true){
 }
 function memoria(ls){return ls.map(l=>'<section class="row"><div>'+l.titulo+'<small>'+l.codigo+(l.pagina?' · pág. '+l.pagina:'')+'</small></div><b>'+money(l.total)+'</b></section>').join('')}
 function go(t){tab=t;draw();scrollTo(0,0)}
-function mudar(){idx=+$('empresa').value;ren=+$('fase').value;cad=$('cad').checked;frota=Math.min(99999,Math.max(0,Math.floor(+$('frota').value)));emissao=Math.round(Math.min(100000,Math.max(0,+$('emissao').value))*100);step=0;pend=retorno=false;draw()}
+function mudar(){idx=+$('empresa').value;ren=$('fase').selectedIndex;cad=$('cad').checked;frota=Math.min(99999,Math.max(0,Math.floor(+$('frota').value)));emissao=Math.round(Math.min(100000,Math.max(0,+$('emissao').value))*100);step=0;pend=retorno=false;draw()}
 function draw(){
  const e=empresas[idx],ls=linhas(e),v=total(ls),titulos=['Cálculo por empresa','Projeção municipal','Processo e alvará'];
  $('nav').innerHTML=titulos.map((n,i)=>'<button class="'+(tab===i?'primary':'')+'" onclick="go('+i+')">0'+(i+1)+'　'+n+'</button>').join('')
