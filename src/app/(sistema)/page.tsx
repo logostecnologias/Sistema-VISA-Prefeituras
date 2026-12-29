@@ -1,3 +1,4 @@
+import { ProjecaoMunicipal } from '@/components/ProjecaoMunicipal';
 import { ProjecaoSaoMateus } from '@/components/ProjecaoSaoMateus';
 import Link from 'next/link';
 import { contexto } from '@/lib/contexto';
@@ -18,7 +19,7 @@ export default async function PanoramaPagina() {
   const sb = await supabaseServidor();
   const m = ctx.municipio.id;
 
-  const [{ data: pan }, { data: fila }, { data: vencendo }, { data: imp }] = await Promise.all([
+  const [{ data: pan }, { data: fila }, { data: vencendo }, { data: imp }, { data: receita }] = await Promise.all([
     sb.from('v_panorama').select('*').eq('municipio_id', m).maybeSingle<Panorama>(),
     sb.from('v_estabelecimentos').select('*').eq('municipio_id', m).in('situacao', ['sem_alvara', 'vencido'])
       .order('prioridade', { ascending: false }).order('dias_irregular', { ascending: false }).limit(7),
@@ -26,13 +27,14 @@ export default async function PanoramaPagina() {
       .order('valida_ate').limit(7),
     sb.from('importacoes').select('referencia, concluida_em, novos').eq('municipio_id', m).neq('fonte','planilha')
       .not('concluida_em', 'is', null).order('concluida_em', { ascending: false }).limit(1).maybeSingle(),
+    ctx.municipio.slug === 'saomateus' ? { data: null } : sb.rpc('receita_estimada', { p_municipio: m }),
   ]);
 
   if (!pan || pan.empresas_ativas === 0) {
     return (
       <>
         <div className="cabeca"><h1>Panorama de {ctx.municipio.nome}</h1></div>
-        {ctx.municipio.slug === 'saomateus' && <ProjecaoSaoMateus />}
+        {ctx.municipio.slug === 'saomateus' ? <ProjecaoSaoMateus /> : <ProjecaoMunicipal nome={ctx.municipio.nome} receita={receita} />}
         <div className="bloco vazio">
           <h2 style={{ marginBottom: 8 }}>O cadastro do município ainda está vazio</h2>
           <p>
@@ -56,7 +58,7 @@ export default async function PanoramaPagina() {
   return (
     <>
       <div className="acoes-visa" style={{marginBottom:22}}>{['cururupu','demonstracao'].includes(ctx.municipio.slug)&&<a className="botao secundario" href="/apresentacao.html" target="_blank" rel="noopener">Demonstração guiada</a>}{ctx.municipio.slug==='cururupu'&&<Link className="botao" href="/taxas/simulador">Simular taxas de Cururupu</Link>}<Link className="botao secundario" href="/veiculos">Consultar frota</Link><Link className="botao secundario" href="/pedidos/servicos">Serviços sanitários</Link></div>
-      {ctx.municipio.slug === 'saomateus' && <ProjecaoSaoMateus />}
+      {ctx.municipio.slug === 'saomateus' ? <ProjecaoSaoMateus /> : <ProjecaoMunicipal nome={ctx.municipio.nome} receita={receita} />}
       <section className="panorama" aria-label="Situação do município">
         <p className="frase">
           <span className="fraco">De {numero(pan.empresas_ativas)} empresas ativas em {ctx.municipio.nome}, </span>

@@ -1,3 +1,4 @@
+import { ProjecaoMunicipal, irregular } from '@/components/ProjecaoMunicipal';
 import { ProjecaoSaoMateus } from '@/components/ProjecaoSaoMateus';
 import { CadastroTaxa } from '@/components/TaxasPedido';
 import Link from 'next/link';
@@ -51,7 +52,6 @@ export default async function Taxas() {
 
   const soma = (f: (r: Receita) => boolean, campo: 'valor' | 'estabelecimentos') =>
     linhas.filter(f).reduce((s, r) => s + Number(r[campo]), 0);
-  const irregular = (r: Receita) => r.situacao === 'vencido' || r.situacao === 'sem_alvara' || r.situacao === 'provisorio';
   const recorrente = soma(() => true, 'valor');
   const regularizacao = soma(irregular, 'valor');
   const nIrregulares = soma(irregular, 'estabelecimentos');
@@ -72,13 +72,13 @@ export default async function Taxas() {
         </div>
       </div>
 
-      {ctx.municipio.slug === 'saomateus' && <ProjecaoSaoMateus />}
-      {(ctx.municipio.slug !== 'saomateus' || lista.length > 0) && <section className="panorama" style={{ marginBottom: 28 }}>
-        <p className="frase" style={{ fontSize: 'var(--fs-5)', maxWidth: '28ch' }}>
+      {ctx.municipio.slug === 'saomateus' ? <ProjecaoSaoMateus /> : <ProjecaoMunicipal nome={ctx.municipio.nome} receita={receita} />}
+      {(ctx.municipio.slug === 'saomateus' ? lista.length > 0 : uf) && <section className="panorama" style={{ marginBottom: 28 }}>
+        {ctx.municipio.slug === 'saomateus' && <p className="frase" style={{ fontSize: 'var(--fs-5)', maxWidth: '28ch' }}>
           <span className="fraco">Regularizar os {numero(nIrregulares)} estabelecimentos irregulares rende </span>
           <span className="destaque">{reais(regularizacao)}</span>
           <span className="fraco">. Com todos em dia, a receita anual é de </span>{reais(recorrente)}.
-        </p>
+        </p>}
         <p className="pequeno mudo" style={{ marginTop: 12 }}>
           {uf ? (
             <>
